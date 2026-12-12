@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scalable Web App</title>
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="hero">
+    <img src="/static/logo.svg" alt="" width="56" height="56">
+    <div>
+      <h1>Scalable Web App</h1>
+      <p>ALB &rarr; Auto Scaling &rarr; RDS PostgreSQL</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Add an item</h2>
+      <form method="post" action="/items">
+        <label for="name">Name</label>
+        <div class="row">
+          <input id="name" name="name" maxlength="120" required placeholder="Something worth storing">
+          <button type="submit">Add</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="row between">
+        <h2>Items</h2>
+        <span class="badge"><%= items.length %></span>
+      </div>
+      <% if (items.length === 0) { %>
+        <p class="muted">No items yet. Add the first one above.</p>
+      <% } else { %>
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Name</th><th>Created (UTC)</th></tr>
+          </thead>
+          <tbody>
+            <% items.forEach((item) => { %>
+              <tr>
+                <td><%= item.id %></td>
+                <td><%= item.name %></td>
+                <td><%= item.created_at.toISOString() %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+    </section>
+  </main>
+
+  <footer>
+    Version <%= version %> &middot; PostgreSQL &middot; Served through ALB and Auto Scaling
+  </footer>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

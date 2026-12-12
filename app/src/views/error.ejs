@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scalable Web App</title>
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="hero">
+    <img src="/static/logo.svg" alt="" width="56" height="56">
+    <div>
+      <h1>Something went wrong</h1>
+      <p><%= message %></p>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <a class="button-link" href="/">Back to home</a>
+    </section>
+  </main>
+
+  <footer>Version <%= version %> &middot; PostgreSQL &middot; Served through ALB and Auto Scaling</footer>
+</body>
+</html>

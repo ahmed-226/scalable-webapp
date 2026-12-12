@@ -1,0 +1,14 @@
+services:
+  app:
+    build: .
+    image: webapp:local
+    env_file:
+      - .env
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
