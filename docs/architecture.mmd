@@ -1,0 +1,39 @@
+flowchart LR
+  Users["Users<br/>(operator IP only)"]
+  WAF["AWS WAF<br/>OWASP managed rules"]
+  ALB["Application Load Balancer<br/>public subnets · HTTP :80"]
+  TG["Target group :3000<br/>health check /health"]
+
+  subgraph VPC["VPC 10.20.0.0/16 · eu-north-1"]
+    AppA["EC2 app<br/>AZ-a private subnet"]
+    AppB["EC2 app<br/>AZ-b private subnet"]
+    RDS[("RDS PostgreSQL 16<br/>single-AZ (Free plan)")]
+    NAT["NAT Gateway per AZ"]
+    IGW["Internet Gateway"]
+  end
+
+  subgraph Ops["Operations"]
+    SSM["SSM Session Manager"]
+    SM["Secrets Manager<br/>RDS-managed password"]
+    CW["CloudWatch<br/>dashboard + alarms"]
+    SNS["SNS email alerts"]
+  end
+
+  Internet["GitHub / Docker Hub / AWS APIs"]
+
+  Users -->|HTTP :80| WAF --> ALB --> TG
+  TG --> AppA
+  TG --> AppB
+  AppA -->|5432 TLS| RDS
+  AppB -->|5432 TLS| RDS
+  AppA -.->|443| NAT
+  AppB -.->|443| NAT
+  NAT -.-> IGW -.-> Internet
+  SSM -.-> AppA
+  SSM -.-> AppB
+  SM -.-> AppA
+  SM -.-> AppB
+  AppA -.-> CW
+  AppB -.-> CW
+  RDS -.-> CW
+  CW --> SNS
