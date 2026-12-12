@@ -144,6 +144,7 @@ resource "aws_autoscaling_policy" "requests" {
 
   step_adjustment {
     metric_interval_lower_bound = 0
+    metric_interval_upper_bound = 800
     scaling_adjustment          = 1
   }
 
