@@ -26,6 +26,10 @@ DB_PASSWORD=$(aws secretsmanager get-secret-value \
   --query SecretString \
   --output text | jq -r .password)
 
+# Docker Compose interpolates $VAR patterns in .env values. RDS-generated
+# passwords can contain '$', so escape each literal '$' as '$$'.
+DB_PASSWORD_ESCAPED=$(printf '%s' "$DB_PASSWORD" | sed 's/\$/\$\$/g')
+
 umask 077
 cat > .env <<EOF
 NODE_ENV=production
@@ -34,7 +38,7 @@ DB_HOST=${db_host}
 DB_PORT=${db_port}
 DB_NAME=${db_name}
 DB_USER=${db_user}
-DB_PASSWORD="$DB_PASSWORD"
+DB_PASSWORD="$DB_PASSWORD_ESCAPED"
 DB_SSL=true
 DB_SSL_CA=/app/certs/rds-global-bundle.pem
 APP_VERSION=$(git rev-parse --short HEAD)
