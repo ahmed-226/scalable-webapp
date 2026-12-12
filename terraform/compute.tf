@@ -140,7 +140,7 @@ resource "aws_autoscaling_policy" "requests" {
   policy_type             = "StepScaling"
   adjustment_type         = "ChangeInCapacity"
   metric_aggregation_type = "Average"
-  cooldown                = 180
+  # Note: cooldown is only supported for SimpleScaling policies, not StepScaling.
 
   step_adjustment {
     metric_interval_lower_bound = 0
