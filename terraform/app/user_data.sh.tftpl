@@ -1,0 +1,45 @@
+#!/bin/bash
+set -euxo pipefail
+exec > >(tee /var/log/user-data.log | logger -t user-data -s 2>/dev/console) 2>&1
+
+APP_DIR=/opt/webapp
+
+dnf install -y docker git jq
+systemctl enable --now docker
+
+# Docker Compose v2 plugin. Amazon Linux 2023 does not ship it by default.
+mkdir -p /usr/local/lib/docker/cli-plugins
+curl -fsSL "https://github.com/docker/compose/releases/download/v2.32.4/docker-compose-linux-x86_64" \
+  -o /usr/local/lib/docker/cli-plugins/docker-compose
+chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+docker compose version
+
+# AWS CLI v2 is normally preinstalled on AL2023; install it only if missing.
+command -v aws >/dev/null 2>&1 || dnf install -y awscli-2
+
+git clone --depth 1 --branch "${app_branch}" "${repo_url}" "$APP_DIR"
+cd "$APP_DIR/app"
+
+DB_PASSWORD=$(aws secretsmanager get-secret-value \
+  --region "${region}" \
+  --secret-id "${db_secret_arn}" \
+  --query SecretString \
+  --output text | jq -r .password)
+
+umask 077
+cat > .env <<EOF
+NODE_ENV=production
+PORT=3000
+DB_HOST=${db_host}
+DB_PORT=${db_port}
+DB_NAME=${db_name}
+DB_USER=${db_user}
+DB_PASSWORD="$DB_PASSWORD"
+DB_SSL=true
+DB_SSL_CA=/app/certs/rds-global-bundle.pem
+APP_VERSION=$(git rev-parse --short HEAD)
+EOF
+chmod 600 .env
+
+docker compose -f compose.prod.yaml up -d --build
+docker compose -f compose.prod.yaml ps

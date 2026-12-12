@@ -1,0 +1,26 @@
+# Copy this file to terraform.tfvars and set the required values.
+# terraform.tfvars is gitignored.
+
+project_name = "scalable-webapp"
+environment  = "dev"
+aws_region   = "eu-north-1"
+
+# Required: a public GitHub repository containing this project.
+app_repo_url = "https://github.com/CHANGE_ME/scalable-webapp.git"
+app_branch   = "main"
+
+# Optional email alerts. Confirm the subscription after apply.
+# alert_email = "you@example.com"
+
+# Cost-saving option for short demos: one NAT Gateway instead of two.
+single_nat_gateway = false
+
+# This deployment targets the AWS Free plan: direct ALB access (no CloudFront),
+# single-AZ RDS, no automated backups, no custom domain.
+# See the README "Free-tier deployment" section.
+# CIDR allowed to reach the ALB, e.g. your own IP "203.0.113.10/32".
+# alb_allowed_cidr = ""
+
+# asg_min     = 2
+# asg_desired = 2
+# asg_max     = 4
